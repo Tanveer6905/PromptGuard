@@ -1,4 +1,6 @@
 import socket
+import sys
+from typing import Any
 
 import pytest
 
@@ -11,7 +13,13 @@ def offline(monkeypatch: pytest.MonkeyPatch) -> None:
     for key in ("OPENAI_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "OLLAMA_HOST"):
         monkeypatch.delenv(key, raising=False)
 
-    def denied(*args: object, **kwargs: object) -> None:
+    connect = socket.socket.connect
+
+    def denied(sock: socket.socket, address: Any) -> None:
+        # On Windows asyncio creates its internal wakeup pipe via socket.socketpair.
+        if sys._getframe(1).f_code is getattr(socket.socketpair, "__code__", None):
+            connect(sock, address)
+            return
         pytest.fail("Replay attempted a network connection")
 
     monkeypatch.setattr(socket.socket, "connect", denied)

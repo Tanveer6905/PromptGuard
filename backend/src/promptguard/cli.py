@@ -111,6 +111,9 @@ def gate(
         )
 
     report = service.gate(definition, before, after)
+    from .storage.replay import persist_gate
+
+    persist_gate(report)
     if as_json:
         typer.echo(report.model_dump_json())
     else:

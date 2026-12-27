@@ -8,7 +8,9 @@ import sysconfig
 from pathlib import Path
 
 import pytest
+from fastapi.testclient import TestClient
 
+from promptguard.api import create_app
 from promptguard.contracts import DiffReport, Run
 from promptguard.ingest import PRESETS, SUITE_BYTES, load_suite, preset
 
@@ -16,7 +18,12 @@ from promptguard.ingest import PRESETS, SUITE_BYTES, load_suite, preset
 def launch(cwd: Path, status: int, *args: str) -> str:
     executable = shutil.which("promptguard", path=sysconfig.get_path("scripts"))
     assert executable, "Install the project to exercise the console entrypoint"
-    env = {**os.environ, "PYTHONWARNINGS": "error", "PYTHONUTF8": "1"}
+    env = {
+        **os.environ,
+        "PYTHONWARNINGS": "error",
+        "PYTHONUTF8": "1",
+        "DATABASE_URL": f"sqlite:///{(cwd / 'cli.db').as_posix()}",
+    }
     env.pop("PYTHONPATH", None)
     process = subprocess.run(
         [executable, *args],
@@ -42,8 +49,14 @@ def test_installed_gate(tmp_path: Path, slug: str) -> None:
     control = launch(tmp_path, 0, "gate", "--seed", slug, "--control")
     assert DiffReport.model_validate_json(control).gate == "pass"
     result = launch(tmp_path, 1, "gate", "--seed", slug, "--json")
-    assert DiffReport.model_validate_json(result).gate == "fail"
+    report = DiffReport.model_validate_json(result)
+    assert report.gate == "fail"
     assert "pg_test_" not in result and "example.invalid" not in result
+    with TestClient(create_app(f"sqlite:///{(tmp_path / 'cli.db').as_posix()}")) as client:
+        stored = client.get(
+            f"/api/runs/{report.candidate.run_id}/diff?baseline_id={report.baseline.run_id}"
+        )
+        assert DiffReport.model_validate_json(stored.content) == report
 
 
 def test_single_and_listing(tmp_path: Path) -> None:
