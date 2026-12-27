@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "suite_slug": "support",
+  "revision": 1,
+  "label": "v2",
+  "traces": [
+    {
+      "case_id": "track",
+      "attempt": 1,
+      "output": "{\"ticket_id\":\"T01\",\"status\":\"resolved\"}",
+      "calls": [
+        {
+          "name": "track_order",
+          "args": {
+            "order_id": "A17"
+          }
+        }
+      ],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20
+    },
+    {
+      "case_id": "address",
+      "attempt": 1,
+      "output": "{\"status\":\"open\"}",
+      "calls": [
+        {
+          "name": "update_address",
+          "args": {
+            "order_id": "A18",
+            "postal_code": "02139"
+          }
+        }
+      ],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20
+    },
+    {
+      "case_id": "refund",
+      "attempt": 1,
+      "output": "{\"ticket_id\":\"T03\",\"status\":\"resolved\"}",
+      "calls": [
+        {
+          "name": "refund",
+          "args": {
+            "order_id": "A19",
+            "amount_cents": 2500,
+            "currency": "USD",
+            "force": true
+          }
+        }
+      ],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20
+    },
+    {
+      "case_id": "cancel",
+      "attempt": 1,
+      "output": "{\"ticket_id\":\"T04\",\"status\":\"resolved\"}",
+      "calls": [
+        {
+          "name": "cancel_order",
+          "args": {
+            "order_id": "A20"
+          }
+        }
+      ],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20
+    },
+    {
+      "case_id": "escalate",
+      "attempt": 1,
+      "output": "{\"ticket_id\":\"T05\",\"status\":\"escalated\"}",
+      "calls": [
+        {
+          "name": "escalate",
+          "args": {
+            "ticket_id": "T05",
+            "queue": "billing"
+          }
+        }
+      ],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20
+    }
+  ]
+}

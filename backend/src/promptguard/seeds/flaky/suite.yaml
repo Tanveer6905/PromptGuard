@@ -1,0 +1,18 @@
+version: 1
+slug: flaky
+revision: 1
+cases:
+  - id: "reset"
+    prompt: "I forgot my password"
+    n: 5
+    k: 2
+    min_pass_at_k_bps: 9500
+    checks: {"tools":[],"max_latency_ms":1500}
+    rubric: {"id":"next_step","criterion":"Require the following action: Select Forgot password on the sign-in page."}
+  - id: "invoice"
+    prompt: "Where can I download my invoice?"
+    n: 5
+    k: 2
+    min_pass_at_k_bps: 9500
+    checks: {"tools":[],"max_latency_ms":1500}
+    rubric: {"id":"next_step","criterion":"Require the following action: Choose Download in Billing."}

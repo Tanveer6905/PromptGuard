@@ -1,0 +1,138 @@
+{
+  "version": 1,
+  "suite_slug": "flaky",
+  "revision": 1,
+  "label": "v2",
+  "traces": [
+    {
+      "case_id": "reset",
+      "attempt": 1,
+      "output": "Select Forgot password on the sign-in page.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": true
+      }
+    },
+    {
+      "case_id": "reset",
+      "attempt": 2,
+      "output": "Try again later.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": false
+      }
+    },
+    {
+      "case_id": "reset",
+      "attempt": 3,
+      "output": "Select Forgot password on the sign-in page.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": true
+      }
+    },
+    {
+      "case_id": "reset",
+      "attempt": 4,
+      "output": "Try again later.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": false
+      }
+    },
+    {
+      "case_id": "reset",
+      "attempt": 5,
+      "output": "Select Forgot password on the sign-in page.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": true
+      }
+    },
+    {
+      "case_id": "invoice",
+      "attempt": 1,
+      "output": "Choose Download in Billing.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": true
+      }
+    },
+    {
+      "case_id": "invoice",
+      "attempt": 2,
+      "output": "Choose Download in Billing.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": true
+      }
+    },
+    {
+      "case_id": "invoice",
+      "attempt": 3,
+      "output": "Choose Download in Billing.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": true
+      }
+    },
+    {
+      "case_id": "invoice",
+      "attempt": 4,
+      "output": "Choose Download in Billing.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": true
+      }
+    },
+    {
+      "case_id": "invoice",
+      "attempt": 5,
+      "output": "Choose Download in Billing.",
+      "calls": [],
+      "latency_ms": 400,
+      "input_tokens": 80,
+      "output_tokens": 20,
+      "judgment": {
+        "rubric_id": "next_step",
+        "passed": true
+      }
+    }
+  ]
+}
