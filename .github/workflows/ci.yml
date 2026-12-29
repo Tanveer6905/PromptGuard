@@ -1,0 +1,106 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - run: uv sync --locked
+      - run: uv run --locked ruff check .
+      - run: uv run --locked mypy .
+      - name: Engine, CLI and SQLite integration tests
+        run: uv run --locked pytest
+      - name: PostgreSQL API and storage tests
+        shell: bash
+        run: |
+          export POSTGRES_PASSWORD
+          POSTGRES_PASSWORD="$(openssl rand -hex 24)"
+          echo "::add-mask::$POSTGRES_PASSWORD"
+          docker run --detach --rm --name pg-test --env POSTGRES_PASSWORD \
+            --publish 127.0.0.1:5432:5432 \
+            postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
+          trap 'docker stop pg-test' EXIT
+          timeout 60 bash -c 'until docker exec pg-test pg_isready -q -h 127.0.0.1 -U postgres; do sleep 1; done'
+          export PROMPTGUARD_TEST_POSTGRES="postgresql://postgres:$POSTGRES_PASSWORD@127.0.0.1:5432/postgres"
+          uv run --locked pytest tests/integration/test_api.py tests/integration/test_storage.py
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          python-version: "3.12"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Install FastAPI test server
+        working-directory: backend
+        run: uv sync --locked
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Chromium E2E against FastAPI
+        run: npx playwright test --browser=chromium
+
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose config --quiet
+      - run: docker compose up --build --detach --wait --wait-timeout 90
+      - name: Replay through Nginx and check history after container replacement
+        shell: bash
+        run: |
+          base=http://127.0.0.1:8080
+          curl -fsS "$base/health" | jq -e '.status == "ok"'
+          suite=$(curl -fsS "$base/api/suites" | jq -er '.items[] | select(.slug == "support") | .suite_id')
+          run=$(curl -fsS --json "{\"suite_id\":\"$suite\",\"version\":\"v2\"}" \
+            "$base/api/runs/replay" | jq -er '.summary | select(.passed_cases == 3) | .run_id')
+          docker compose down
+          docker compose up --no-build --detach --wait --wait-timeout 90
+          curl -fsS "$base/api/runs/$run" | jq -e --arg id "$run" '.summary.run_id == $id'
+          curl -fsS "$base/diff/$run" | grep 'id="root"'
+      - if: failure()
+        run: docker compose logs --no-color
+      - if: always()
+        run: docker compose down --volumes

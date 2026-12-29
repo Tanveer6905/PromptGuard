@@ -42,7 +42,7 @@ This is the implementation target. Braces expand to separate files or directorie
     └── e2e/{replay,upload}.spec.ts
 ```
 
-Compose supplies optional PostgreSQL only. Use Vite's `/api` proxy to loopback FastAPI during development. Package the seed files as Python resources. CLI and API resolve the same local database independently of the working directory.
+The [Compose stack](../docker-compose.yml) serves the built dashboard through Nginx and runs FastAPI with SQLite in a named volume. Development uses Vite's `/api` proxy to loopback FastAPI. Package the seed files as Python resources. CLI and API resolve the same local database independently of the working directory.
 
 ## Pydantic v2 contracts
 
@@ -146,7 +146,9 @@ Each comparison owns an immutable suite snapshot and exactly two runs. Store onl
 
 Validate counts and both case sets before commit. Roll back on any error. Persist failed gates as completed comparisons. Rebuild the V1 diff by joining the two roles on suite ID, matching case IDs and applying the versioned decision rules to stored scores. No trace files or judge calls are needed for reads.
 
-## FastAPI REST contract
+## Planned FastAPI REST contract
+
+The current dashboard uses the [implemented Stage 3 routes](../backend/README.md#stage-3-requests) under `/api`. The versioned endpoints below describe the original design.
 
 All routes below have prefix `/api/v1`. Responses are JSON. No authentication. Bind to loopback by default. POST completes synchronously and creates a fresh pair, including when the gate fails.
 
